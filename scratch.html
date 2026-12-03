@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Travel Bucket List</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header id="top" class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="index.html">Beyond the Horizon</a>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="#bucket-list">Bucket List</a>
+                <a class="button" href="app.html">Adventure Budget Planner</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero" aria-labelledby="page-title">
+            <img src="images/adventure.png" width="1672" height="941" alt="An alpine lake reflecting the rugged peaks of the Dolomites at sunset">
+            <div class="wrap hero-inner">
+                <h1 id="page-title">My Travel Bucket List</h1>
+                <p>Coastal towns, mountain trails, and national parks I’d like to explore.</p>
+                <a class="button" href="#bucket-list">Explore the list</a>
+            </div>
+        </section>
+
+        <section class="wrap section" id="bucket-list" aria-labelledby="bucket-title">
+            <h2 id="bucket-title">Destinations by region</h2>
+            <p>The landscapes on this page are AI-generated travel illustrations.</p>
+            <ol class="destinations">
+                <li>
+                    <img src="images/italy.png" width="1448" height="1086" loading="lazy" alt="Colorful Amalfi Coast buildings above bright blue water">
+                    <div class="card-content">
+                        <h3>Europe</h3>
+                        <ul>
+                            <li>Italy</li>
+                            <li>Switzerland</li>
+                            <li>Norway</li>
+                        </ul>
+                    </div>
+                </li>
+                <li>
+                    <img src="images/patagonia.png" width="1448" height="1086" loading="lazy" alt="A trail leading toward the snow-covered granite peaks of Patagonia">
+                    <div class="card-content">
+                        <h3>South America</h3>
+                        <ul>
+                            <li>Argentina</li>
+                            <li>Chile</li>
+                            <li>Peru</li>
+                        </ul>
+                    </div>
+                </li>
+                <li>
+                    <img src="images/zion.png" width="1448" height="1086" loading="lazy" alt="Red sandstone cliffs rising above a river in Zion Canyon">
+                    <div class="card-content">
+                        <h3>North America</h3>
+                        <ul>
+                            <li>Utah national parks</li>
+                            <li>Canadian Rockies</li>
+                            <li>Alaska</li>
+                        </ul>
+                    </div>
+                </li>
+            </ol>
+        </section>
+
+        <section class="media-section section" aria-labelledby="zion-title">
+            <div class="wrap">
+                <h2 id="zion-title">Getting around Zion</h2>
+                <p>Learn how to use the park shuttle from Zion National Park.</p>
+                <div class="video-frame">
+                    <iframe src="https://www.youtube.com/embed/MO757yMnU0A" title="How to Use the Shuttle at Zion National Park" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                </div>
+                <p class="source-link"><a href="https://www.youtube.com/watch?v=MO757yMnU0A">Watch on YouTube</a></p>
+            </div>
+        </section>
+
+        <section class="wrap section" aria-labelledby="visits-title">
+            <h2 id="visits-title">U.S. national park visitation</h2>
+            <p>Explore park visitation trends in Kinsey N. Miller’s Tableau Public dashboard.</p>
+            <div class="tableau-frame">
+                <iframe src="https://public.tableau.com/views/USNationalParksVisitationTrends/Dashboard?:embed=yes&amp;:showVizHome=no" title="Interactive U.S. National Parks Visitation Trends dashboard" loading="lazy" allowfullscreen></iframe>
+            </div>
+            <p class="source-link"><a href="https://public.tableau.com/app/profile/kinsey.n.miller/viz/USNationalParksVisitationTrends/Dashboard">Open on Tableau Public</a></p>
+        </section>
+
+        <section class="wrap section plan-section" aria-labelledby="plan-title">
+            <div class="plan-inner">
+                <div>
+                    <h2 id="plan-title">Plan your next adventure</h2>
+                    <p>Estimate trip expenses and set a savings goal before you go.</p>
+                </div>
+                <a class="button" href="app.html">Launch Budget Planner</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <a class="brand" href="index.html">Beyond the Horizon</a>
+            <a href="#top">Back to Top <span aria-hidden="true">↑</span></a>
+        </div>
+    </footer>
+</body>
+</html>

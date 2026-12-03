@@ -1,0 +1,457 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Beyond the Horizon explores international travel, outdoor adventure, and the cultures that make each destination distinct.">
+  <title>Beyond the Horizon | Travel &amp; Outdoor Adventure</title>
+  <link rel="preload" as="image" href="images/adventure.png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <style>
+    :root {
+      --forest: #173D35;
+      --green: #426B5A;
+      --cream: #F5F1E8;
+      --sandstone: #D4B896;
+      --charcoal: #24312C;
+      --white: #FFFFFF;
+    }
+
+    body {
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: system-ui, sans-serif;
+      line-height: 1.65;
+    }
+
+    h1, h2, h3, .wordmark { font-family: Georgia, serif; }
+    h2 { color: var(--forest); font-size: clamp(2rem, 5vw, 3.4rem); }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+    .site-bar { background: var(--forest); }
+    .site-bar .navbar-brand, .site-bar .nav-link { color: var(--cream); }
+    .site-bar .navbar-brand { font-size: clamp(1.25rem, 4vw, 1.65rem); }
+    .site-bar a:hover { color: var(--cream); text-decoration: underline; }
+    .site-bar .nav-planner:hover { color: var(--forest); }
+    .site-bar .nav-planner:focus-visible, .planner-callout a:focus-visible { outline-color: var(--sandstone); }
+    .planner-callout { background: var(--forest); color: var(--cream); border-radius: 1rem; }
+    .planner-callout h2 { color: inherit; }
+    .planner-callout p { max-width: 62ch; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    .hero {
+      position: relative;
+      display: grid;
+      align-items: center;
+      min-height: clamp(30rem, 77svh, 51rem);
+      padding-block: 5rem;
+      background: linear-gradient(90deg, rgb(10 26 22 / .88), rgb(10 26 22 / .42) 70%, rgb(10 26 22 / .18)),
+        var(--forest) url('images/adventure.png') center 52% / cover;
+      color: var(--white);
+    }
+
+    .hero h1 {
+      max-width: 11ch;
+      margin-bottom: 1.25rem;
+      font-size: clamp(3.2rem, 9vw, 7rem);
+      font-weight: 400;
+      line-height: .97;
+      letter-spacing: -.045em;
+    }
+
+    .hero .lead { max-width: 29rem; font-weight: 400; }
+    .hero-caption { position: absolute; right: 1rem; bottom: 1rem; margin: 0; }
+    .hero-caption span { display: inline-block; padding: .3rem .65rem; background: var(--forest); border-radius: .35rem; }
+    .hero-button { background: var(--sandstone); color: var(--forest); font-weight: 700; }
+    .hero-button:hover { background: var(--cream); color: var(--forest); }
+    .section-space { padding-block: clamp(3rem, 7vw, 6rem); }
+    .about { background: var(--white); }
+    .about p { max-width: 60ch; }
+    .destination-card { border: 0; border-radius: 1rem; overflow: hidden; }
+    .destination-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+    .region { color: var(--green); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .resume-sheet { background: var(--white); border-top: 4px solid var(--sandstone); border-radius: .8rem; }
+    .resume-name { color: var(--green); font-family: Georgia, serif; font-size: clamp(1.35rem, 3vw, 1.9rem); }
+    .resume-print { --bs-btn-color: var(--forest); --bs-btn-border-color: var(--forest); --bs-btn-hover-bg: var(--forest); --bs-btn-hover-color: var(--white); }
+    .resume-section { border-top: 1px solid var(--sandstone); margin-top: 2rem; padding-top: 1.5rem; }
+    .resume-section h3 { color: var(--forest); font-size: 1.55rem; margin-bottom: 1rem; }
+    .resume-section h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: .25rem; }
+    .resume-organization { font-weight: 600; margin-bottom: .15rem; }
+    .resume-date { color: var(--green); font-size: .925rem; margin-bottom: .35rem; }
+    .resume-bullets { margin: .45rem 0 0; padding-inline-start: 1.25rem; }
+    .resume-bullets li + li { margin-top: .3rem; }
+    .resume-entry + .resume-entry { margin-top: 1.25rem; }
+    .resume-timeline { border-inline-start: 2px solid var(--sandstone); margin: 0 0 0 .3rem; }
+    .resume-timeline .resume-entry { position: relative; padding-inline-start: 1rem; }
+    .resume-timeline .resume-entry::before {
+      content: "";
+      position: absolute;
+      inset: .4rem auto auto -.35rem;
+      width: .6rem;
+      height: .6rem;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .resume-skills { background: var(--cream); padding: 1rem; border-radius: .65rem; }
+    .resume-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .65rem 0 0; }
+    .resume-tags li { background: var(--white); color: var(--forest); border-radius: 1rem; padding: .2rem .6rem; font-size: .875rem; }
+    @media (min-width: 768px) {
+      .resume-list { columns: 2; }
+      .resume-list li { break-inside: avoid; }
+    }
+    @media print {
+      @page { margin: 14mm; }
+      body { background: white; line-height: 1.3; font-size: 10pt; }
+      body > :not(main), main > :not(#resume), #print-resume { display: none !important; }
+      #resume, #resume .container, .resume-sheet { width: 100%; max-width: none; padding: 0 !important; margin: 0 !important; }
+      .resume-sheet { border: 0; box-shadow: none !important; }
+      #resume-title { font-size: 22pt; }
+      .resume-name { font-size: 16pt; }
+      .resume-section { margin-top: .65rem; padding-top: .55rem; }
+      .resume-section h3 { font-size: 13pt; margin-bottom: .35rem; }
+      .resume-section h4 { font-size: 10pt; }
+      .resume-section .row { --bs-gutter-x: 1rem; --bs-gutter-y: .4rem; }
+      .resume-section .col-md-6 { width: 50%; }
+      .resume-section h3, .resume-section h4 { break-after: avoid; }
+      .resume-entry, .resume-skills, .resume-bullets li { break-inside: avoid; }
+      .resume-entry + .resume-entry { margin-top: .55rem; }
+      .resume-bullets li + li { margin-top: .1rem; }
+      .resume-skills { padding: .2rem 0; }
+      .resume-tags { gap: .15rem .35rem; margin-top: .2rem; }
+      .resume-tags li { border: 1px solid #ddd; padding: 0 .25rem; font-size: 9pt; }
+      .resume-list { columns: 2; }
+    }
+    .site-footer { background: var(--forest); color: var(--cream); }
+    .site-footer a { color: inherit; }
+
+    @media (max-width: 575px) {
+      .hero { background-position: 58% center; }
+      .hero-caption { left: .75rem; right: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="visually-hidden-focusable p-2 d-inline-block" href="#main-content">Skip to main content</a>
+  <header class="site-bar" id="top">
+    <nav class="container navbar py-3 gap-2" aria-label="Main navigation">
+      <a class="navbar-brand wordmark" href="#home">Beyond the Horizon</a>
+      <ul class="nav align-items-center gap-1 gap-lg-2">
+        <li class="nav-item"><a class="nav-link px-2" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link px-2" href="#about">About Me</a></li>
+        <li class="nav-item"><a class="nav-link px-2" href="#resume">Résumé</a></li>
+        <li class="nav-item"><a class="nav-link px-2" href="scratch.html">Travel Bucket List</a></li>
+        <li class="nav-item"><a class="btn hero-button nav-planner rounded-pill px-3 py-2" href="app.html">Adventure Budget Planner</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="container">
+        <h1 id="hero-title">Life is an adventure.</h1>
+        <p class="lead mb-4">Explore new places. Experience new cultures. Make lasting memories.</p>
+        <a class="btn hero-button rounded-pill px-4 py-2" href="#destinations">Explore destinations <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="hero-caption small"><span>Dolomites-inspired lake · AI-generated illustration</span></p>
+    </section>
+
+    <section class="about section-space" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="row align-items-baseline g-3">
+          <div class="col-md-4"><h2 id="about-title" class="mb-0">About Me</h2></div>
+          <div class="col-md-8">
+            <p class="lead">I am a pre-business student at Brigham Young University with a strong interest in entrepreneurship, e-commerce, digital marketing, and international travel.</p>
+            <p>As a Website Designer and Marketing Associate at Out of Eden's Garden, I have gained hands-on experience building digital brands from the ground up, developing e-commerce websites, contributing to product development, and implementing digital marketing strategies. I am particularly interested in leveraging generative AI to improve business operations, content production, and marketing efficiency.</p>
+            <p>My previous experience in healthcare and construction has taught me the importance of precision, adaptability, hard work, and maintaining high professional standards.</p>
+            <p>After spending two years living and serving in Italy, I developed fluency in Italian and a deep appreciation for international cultures. Outside of my professional and academic pursuits, I enjoy music production, outdoor adventure, international travel, athletics, and community service.</p>
+            <p class="mb-0">I am interested in connecting with professionals in e-commerce, digital marketing, business development, and entrepreneurship.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-space" id="destinations" aria-labelledby="destinations-title">
+      <div class="container">
+        <h2 id="destinations-title">Travel inspiration</h2>
+        <p class="mb-4">Three places I’d like to explore, shown through AI-generated travel illustrations.</p>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <article class="card destination-card shadow-sm h-100">
+              <img src="images/italy.png" width="1448" height="1086" loading="lazy" alt="Colorful cliffside buildings above the blue waters of the Amalfi Coast">
+              <div class="card-body p-4">
+                <p class="region mb-2">Europe</p>
+                <h3 class="h4 mb-2">Amalfi Coast, Italy</h3>
+                <p class="mb-0">Coastal paths, steep villages, and views across the Mediterranean.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="card destination-card shadow-sm h-100">
+              <img src="images/patagonia.png" width="1448" height="1086" loading="lazy" alt="A trail winding toward snowy granite peaks in Patagonia">
+              <div class="card-body p-4">
+                <p class="region mb-2">South America</p>
+                <h3 class="h4 mb-2">Patagonia</h3>
+                <p class="mb-0">Jagged mountains, glacial rivers, and long days on the trail.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="card destination-card shadow-sm h-100">
+              <img src="images/zion.png" width="1448" height="1086" loading="lazy" alt="Red sandstone walls rising above a river and trees in Zion Canyon">
+              <div class="card-body p-4">
+                <p class="region mb-2">North America</p>
+                <h3 class="h4 mb-2">Zion National Park</h3>
+                <p class="mb-0">Towering sandstone walls and trails that follow the Virgin River.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pb-5" aria-labelledby="plan-title">
+      <div class="container">
+        <div class="planner-callout shadow-sm p-4 p-md-5">
+          <div class="row align-items-center g-4">
+            <div class="col-lg">
+              <h2 id="plan-title">Plan Your Next Adventure</h2>
+              <p class="mb-0">Turn your travel dreams into reality. Use the interactive Adventure Budget Planner to estimate vacation expenses, compare costs, and create a personalized savings plan for your next adventure.</p>
+            </div>
+            <div class="col-lg-auto">
+              <a class="btn hero-button rounded-pill px-4 py-2" href="app.html">Launch Budget Planner</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pb-5 mb-lg-4" id="resume" aria-labelledby="resume-title">
+      <div class="container">
+        <div class="resume-sheet shadow-sm p-4 p-md-5">
+          <div class="resume-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <h2 id="resume-title" class="mb-1">Résumé</h2>
+              <p class="resume-name mb-0">Joseph Petersen</p>
+            </div>
+            <button class="btn resume-print rounded-pill px-4 d-print-none" type="button" id="print-resume">Print Résumé</button>
+          </div>
+
+          <section class="resume-section" aria-labelledby="resume-experience">
+            <h3 id="resume-experience">Professional Experience</h3>
+            <ol class="resume-timeline list-unstyled" role="list">
+              <li class="resume-entry">
+                <h4>Website Designer &amp; Marketing Associate</h4>
+                <p class="resume-organization">Out of Eden's Garden</p>
+                <p class="resume-date">June 2025 – Present</p>
+                <ul class="resume-bullets">
+                  <li>Designed and developed the company's e-commerce website from the ground up.</li>
+                  <li>Contribute to the development of emerging brands, products, and business opportunities.</li>
+                  <li>Develop creative concepts for apparel graphics and brand identities.</li>
+                  <li>Assist with the development and implementation of digital advertising campaigns designed to increase brand awareness.</li>
+                  <li>Research and implement generative AI tools to improve marketing efficiency and content production.</li>
+                  <li>Support e-commerce operations, website development, and digital marketing initiatives.</li>
+                </ul>
+              </li>
+              <li class="resume-entry">
+                <h4>Dental Assistant &amp; Facilities Support</h4>
+                <p class="resume-organization">Pinnacle Advanced Dentistry</p>
+                <p class="resume-date">January 2012 – July 2023</p>
+                <ul class="resume-bullets">
+                  <li>Progressed from janitorial and facilities responsibilities into a chairside dental assisting role.</li>
+                  <li>Assisted the dentist during a variety of clinical procedures.</li>
+                  <li>Maintained cleanliness, sanitation, and organization of dental operatories.</li>
+                  <li>Managed exterior grounds, landscaping, and facility upkeep.</li>
+                  <li>Developed experience in patient care, clinical support, attention to detail, and professional teamwork.</li>
+                </ul>
+              </li>
+              <li class="resume-entry">
+                <h4>Seasonal Construction Worker</h4>
+                <p class="resume-organization">C&amp;C Construction — Park City, Utah</p>
+                <p class="resume-date">Summers of 2021 and 2022</p>
+                <ul class="resume-bullets">
+                  <li>Contributed to renovation projects at ski resort cabins and lodges, including large-scale interior renovations at Stag Lodge.</li>
+                  <li>Assisted with repairing and replacing outdoor deck structures.</li>
+                  <li>Supported construction projects with an emphasis on structural quality, functionality, and aesthetics.</li>
+                  <li>Performed landscaping and exterior property improvements.</li>
+                  <li>Developed practical construction, problem-solving, and teamwork skills.</li>
+                </ul>
+              </li>
+            </ol>
+          </section>
+
+          <section class="resume-section" aria-labelledby="resume-education">
+            <h3 id="resume-education">Education</h3>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <article class="resume-entry">
+                  <h4>Brigham Young University</h4>
+                  <p class="resume-organization">Marriott School of Business — Provo, Utah</p>
+                  <ul class="resume-bullets">
+                    <li>Pre-business student pursuing Business Management</li>
+                    <li>Expected graduation: May 2029</li>
+                    <li>Areas of interest: Entrepreneurship, digital marketing, e-commerce, business development, and artificial intelligence</li>
+                  </ul>
+                </article>
+              </div>
+              <div class="col-md-6">
+                <article class="resume-entry">
+                  <h4>Snow College</h4>
+                  <ul class="resume-bullets">
+                    <li>Completed General Education Certificate</li>
+                  </ul>
+                </article>
+              </div>
+              <div class="col-md-6">
+                <article class="resume-entry">
+                  <h4>Juab High School</h4>
+                  <ul class="resume-bullets">
+                    <li>High school education</li>
+                    <li>World Languages Sterling Scholar Runner-Up</li>
+                  </ul>
+                </article>
+              </div>
+              <div class="col-md-6">
+                <article class="resume-entry">
+                  <h4>Wellesley College — Online Coursework</h4>
+                  <ul class="resume-bullets">
+                    <li>Completed beginning and intermediate Italian language courses</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="resume-section" aria-labelledby="resume-leadership">
+            <h3 id="resume-leadership">Leadership &amp; Volunteer Experience</h3>
+            <article class="resume-entry">
+              <h4>Project Leader — Project Uplift</h4>
+              <p class="resume-organization">Y-Serve, Brigham Young University</p>
+              <ul class="resume-bullets">
+                <li>Help coordinate community service initiatives supporting veterans and elderly residents.</li>
+                <li>Lead and participate in volunteer activities designed to reduce social isolation and promote meaningful interpersonal connections.</li>
+                <li>Engage with residents through conversations, board games, bingo, and recreational activities.</li>
+                <li>Support a welcoming and compassionate environment for individuals receiving community services.</li>
+              </ul>
+            </article>
+            <article class="resume-entry">
+              <h4>Full-Time Volunteer Missionary</h4>
+              <p class="resume-organization">The Church of Jesus Christ of Latter-day Saints — Italy Milan Mission</p>
+              <p class="resume-date">Two years of volunteer service</p>
+              <ul class="resume-bullets">
+                <li>Completed two years of full-time volunteer service in Italy.</li>
+                <li>Developed fluency in Italian through cultural immersion and daily communication.</li>
+                <li>Strengthened interpersonal communication, adaptability, organization, and cross-cultural collaboration skills.</li>
+                <li>Served individuals and communities from diverse cultural backgrounds.</li>
+              </ul>
+            </article>
+          </section>
+
+          <section class="resume-section" aria-labelledby="resume-awards">
+            <h3 id="resume-awards">Awards, Honors &amp; Achievements</h3>
+            <ul class="resume-bullets">
+              <li>Eagle Scout</li>
+              <li>World Languages Sterling Scholar Runner-Up</li>
+              <li>National Society of High School Scholars (NSHSS) — Inducted Member</li>
+              <li>Completed Wellesley College beginning and intermediate online Italian language courses</li>
+              <li>Completed two years of international volunteer missionary service in Italy</li>
+              <li>Completed General Education Certificate through Snow College</li>
+            </ul>
+          </section>
+
+          <section class="resume-section" aria-labelledby="resume-skills">
+            <h3 id="resume-skills">Skills</h3>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="resume-skills h-100">
+                  <h4>Business &amp; Marketing</h4>
+                  <ul class="resume-tags list-unstyled">
+                    <li>Digital marketing</li>
+                    <li>E-commerce</li>
+                    <li>Brand development</li>
+                    <li>Product development</li>
+                    <li>Entrepreneurship</li>
+                    <li>Digital advertising</li>
+                    <li>Marketing strategy</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="resume-skills h-100">
+                  <h4>Technology &amp; Design</h4>
+                  <ul class="resume-tags list-unstyled">
+                    <li>Website design</li>
+                    <li>Website development</li>
+                    <li>Generative artificial intelligence</li>
+                    <li>Digital content development</li>
+                    <li>Creative graphic concepts</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="resume-skills h-100">
+                  <h4>Professional &amp; Practical Skills</h4>
+                  <ul class="resume-tags list-unstyled">
+                    <li>Dental assisting</li>
+                    <li>Patient care</li>
+                    <li>Facilities maintenance</li>
+                    <li>Landscaping</li>
+                    <li>Construction</li>
+                    <li>Teamwork</li>
+                    <li>Attention to detail</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="resume-skills h-100">
+                  <h4>Languages</h4>
+                  <ul class="resume-tags list-unstyled">
+                    <li>English</li>
+                    <li>Italian — Fluent</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="resume-skills h-100">
+                  <h4>Creative &amp; Musical Skills</h4>
+                  <ul class="resume-tags list-unstyled">
+                    <li>Music production</li>
+                    <li>Piano</li>
+                    <li>Guitar</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="resume-section" aria-labelledby="resume-interests">
+            <h3 id="resume-interests">Personal Interests</h3>
+            <ul class="resume-list resume-bullets">
+              <li>International travel and cultural exploration</li>
+              <li>Outdoor adventure</li>
+              <li>Entrepreneurship and business development</li>
+              <li>Music production</li>
+              <li>Playing guitar and piano</li>
+              <li>Basketball</li>
+              <li>Football</li>
+              <li>Baseball</li>
+              <li>Volleyball</li>
+              <li>Pickleball</li>
+              <li>Spending time with family and friends</li>
+              <li>Community service</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3 py-4">
+      <p class="wordmark fs-5 mb-0">Beyond the Horizon</p>
+      <a href="#top">Back to Top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+  <script>
+    document.querySelector("#print-resume").addEventListener("click", () => window.print());
+  </script>
+</body>
+</html>

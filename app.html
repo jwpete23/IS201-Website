@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adventure Budget Planner | Beyond the Horizon</title>
+  <style>
+    :root {
+      --forest: #173D35;
+      --green: #426B5A;
+      --cream: #F5F1E8;
+      --sand: #D4B896;
+      --ink: #24312C;
+      --white: #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+    h1, h2, .brand { font-family: Georgia, serif; font-weight: 400; }
+    h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.08; margin: .6rem 0; }
+    h2 { color: var(--forest); font-size: 1.7rem; margin: 0 0 1rem; }
+    header { background: var(--forest); color: var(--white); padding: 1.4rem 0 2.5rem; }
+    header a { color: inherit; }
+    .wrap { width: min(72rem, calc(100% - 2rem)); margin-inline: auto; }
+    .top, .actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+    .brand { font-size: 1.25rem; }
+    .page-links { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; }
+    .page-links a { padding-block: .3rem; text-underline-offset: .2em; }
+    .page-links a:hover { color: var(--sand); }
+    .layout { display: grid; grid-template-columns: 1.05fr 1fr; align-items: start; gap: 1.25rem; padding-block: 1.5rem 3rem; }
+    .panel { min-width: 0; padding: clamp(1rem, 3vw, 1.75rem); background: var(--white); border-radius: 1rem; box-shadow: 0 5px 24px #173d3510; }
+    .summary { border-top: 4px solid var(--sand); }
+    .summary[hidden] { display: none; }
+    #trip-name { overflow-wrap: anywhere; }
+    fieldset { border: 0; padding: 0; margin: 0 0 1.4rem; min-width: 0; }
+    legend { color: var(--forest); font-weight: 750; margin-bottom: .65rem; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+    label { display: grid; align-content: end; gap: .35rem; font-size: .9rem; }
+    input { width: 100%; border: 1px solid #789185; border-radius: .4rem; padding: .6rem; color: inherit; font: inherit; font-size: 1rem; }
+    input[aria-invalid="true"] { border: 2px solid #a42e22; }
+    button { background: var(--forest); color: var(--white); border: 1px solid var(--forest); border-radius: 2rem; padding: .65rem 1rem; font: inherit; cursor: pointer; }
+    button.secondary { background: var(--white); color: var(--forest); }
+    :focus-visible { outline: 3px solid #8b582e; outline-offset: 3px; }
+    header a:focus-visible { outline-color: var(--sand); }
+    .actions { justify-content: flex-start; }
+    #feedback { min-height: 1.5rem; margin-bottom: 0; }
+    .total { font-size: clamp(1.5rem, 5vw, 2.7rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    .eyeline { margin: 0; color: var(--green); }
+    #budget-status { display: inline-block; padding: .35rem .7rem; border-radius: .45rem; background: var(--cream); }
+    #budget-status[data-state="under"] { background: #e0efe6; color: #173D35; }
+    #budget-status[data-state="over"] { background: #f8e4df; color: #7a241a; }
+    dl { margin: 0 0 1.2rem; }
+    dl div, .chart li { display: grid; grid-template-columns: 1fr auto; gap: .3rem .65rem; padding: .45rem 0; }
+    dl div { border-bottom: 1px solid #ddd7ca; }
+    dd { margin: 0; text-align: right; font-weight: 700; }
+    .chart { padding: 0; margin: 0; list-style: none; }
+    .track { grid-column: 1 / -1; height: .5rem; background: var(--cream); border-radius: 1rem; overflow: hidden; }
+    .track span { display: block; height: 100%; background: var(--green); }
+    .chart li:last-child .track span { background: #987047; }
+    progress { width: 100%; height: .85rem; accent-color: var(--green); }
+    .hint { font-size: .88rem; color: var(--green); }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 420px) { .fields { grid-template-columns: 1fr; } }
+
+    [hidden] { display: none !important; }
+    select { width: 100%; border: 1px solid #789185; border-radius: .4rem; padding: .6rem; background: white; color: inherit; font: inherit; min-width: 0; }
+    input { min-width: 0; }
+    input[type="range"] { accent-color: var(--forest); padding: 0; }
+    button:disabled { opacity: .55; cursor: default; }
+    button:not(:disabled):hover { filter: brightness(.92); }
+    .section-nav { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; padding-block: 1rem; }
+    .section-nav a { color: var(--forest); text-underline-offset: .2em; }
+    .layout { padding-top: 0; }
+    .feature { margin-bottom: 1.25rem; }
+    .feature h3 { margin-bottom: .55rem; color: var(--forest); }
+    .split { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; }
+    .inset { background: var(--cream); border-radius: .75rem; padding: 1rem; min-width: 0; }
+    .inset h3 { margin-top: 0; }
+    .inset .actions, form .actions { margin-top: .85rem; }
+    .track .alternate { background: #8d562d; }
+    .chart li:last-child .track .primary { background: var(--green); }
+    .chart-value { text-align: end; overflow-wrap: anywhere; }
+    .chart .pair { grid-column: 1 / -1; display: grid; gap: .35rem; }
+    .pair.paired { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    @media (max-width: 500px) { .pair.paired { grid-template-columns: 1fr; } }
+    .pair > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .25rem .5rem; }
+    .milestones { display: grid; grid-template-columns: repeat(4,1fr); gap: .5rem; padding: 0; list-style: none; }
+    .milestones li { text-align: center; border: 1px solid #a8b8ae; border-radius: .45rem; padding: .3rem; }
+    .milestones .reached { background: var(--forest); color: white; }
+    .table-scroll { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .5rem; border-bottom: 1px solid #ddd7ca; text-align: start; overflow-wrap: anywhere; }
+    th:first-child { width: 39%; }
+    details summary { cursor: pointer; color: var(--forest); font-weight: 700; }
+    details form { margin-top: .75rem; }
+    .notice { color: #7a241a; }
+    .status { min-height: 1.25rem; }
+    #family-summary { margin-bottom: 1rem; }
+    #trip-form, #countdown { scroll-margin-top: 1rem; }
+    @media (max-width: 800px) { .split { grid-template-columns: 1fr; } }
+    @media print {
+      body, header { background: white; color: black; }
+      header { padding: 0; }
+      header .top, header p, .section-nav, #trip-form, .no-print, #optimization, #comparison, .track, progress, #invalid-message { display: none !important; }
+      .layout, .split { display: block; padding: 0; }
+      .wrap { width: 100%; }
+      .panel { box-shadow: none; padding: 0; border: 0; }
+      .chart li, dl div { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <span class="brand">Beyond the Horizon</span>
+        <nav class="page-links" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="scratch.html">Travel Bucket List</a>
+        </nav>
+      </div>
+      <h1>Adventure Budget Planner</h1>
+      <p>Compare trip costs with your budget and see how much to save before departure.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="section-nav" aria-label="Planner sections">
+      <a href="#trip-form">Trip Planner</a>
+      <a href="#family-travel" id="family-link">Family Travel</a>
+      <a href="#optimization">Budget Optimization</a>
+      <a href="#countdown">Savings Countdown</a>
+      <a href="#comparison">Trip Comparison</a>
+    </nav>
+    <div class="layout">
+      <form id="trip-form" class="panel" novalidate>
+        <h2>Trip details</h2>
+        <p class="hint">Default US dollar prices are illustrative examples.</p>
+        <div id="family-travel"></div>
+      <fieldset>
+        <legend>Itinerary</legend>
+        <div class="fields">
+          <label>Destination name<input name="destination" type="text" value="Dolomites" maxlength="80" required></label>
+          <label>Travel mode<select name="mode"><option value="standard">Standard Travel</option><option value="family">Family Travel</option></select></label>
+          <label>Travel days<input name="days" type="number" value="7" min="1" max="1000" step="1" inputmode="numeric" required></label>
+          <label>Accommodation nights<input name="nights" type="number" value="6" min="0" max="1000" step="1" inputmode="numeric" required></label>
+        </div>
+      </fieldset>
+      <fieldset data-mode="standard">
+        <legend>Standard Travel</legend>
+        <div class="fields">
+          <label>Travelers<input name="travelers" type="number" value="2" min="1" max="1000" step="1" inputmode="numeric" required></label>
+          <label>Round-trip airfare per traveler<input name="airfare" type="number" value="650" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Food per traveler per day<input name="food" type="number" value="45" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Activities per traveler<input name="activities" type="number" value="120" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+        </div>
+      </fieldset>
+      <fieldset data-mode="family" hidden>
+        <legend>Family Travel</legend>
+        <p class="hint">Use at least one traveler. Accommodation and group transportation are shared costs.</p>
+        <div class="fields">
+          <label>Adults<input name="adults" type="number" value="2" min="0" max="1000" step="1" inputmode="numeric" required></label>
+          <label>Children<input name="children" type="number" value="0" min="0" max="1000" step="1" inputmode="numeric" required></label>
+          <label>Round-trip airfare per adult<input name="adultAir" type="number" value="650" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Round-trip airfare per child<input name="childAir" type="number" value="450" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Daily food per adult<input name="adultFood" type="number" value="45" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Daily food per child<input name="childFood" type="number" value="25" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Activities per adult<input name="adultActivities" type="number" value="120" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Activities per child<input name="childActivities" type="number" value="80" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Shared expenses and budget</legend>
+        <div class="fields">
+          <label>Accommodation per night for the group<input name="lodging" type="number" value="140" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Transportation for the group<input name="transport" type="number" value="250" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Miscellaneous group expenses<input name="misc" type="number" value="150" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Emergency contingency (%)<input name="contingency" type="number" value="10" min="0" max="100" step="0.01" inputmode="decimal" required></label>
+          <label>Available trip budget<input name="budget" type="number" value="4000" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+        </div>
+      </fieldset>
+        <div class="actions">
+          <button type="button" id="print">Print summary</button>
+          <button type="reset" class="secondary">Reset example</button>
+        </div>
+        <fieldset class="inset saved-panel">
+          <legend>Saved trips</legend>
+          <div class="fields">
+            <label>Trip name<input id="save-name" maxlength="80" placeholder="Defaults to destination"></label>
+            <label>Saved trip<select id="saved-trips"></select></label>
+          </div>
+          <div class="actions">
+            <button type="submit">Save new</button>
+            <button type="button" class="secondary" data-library="update">Update</button>
+            <button type="button" class="secondary" data-library="rename">Rename</button>
+            <button type="button" class="secondary" data-library="load">Load</button>
+            <button type="button" class="secondary" data-library="delete">Delete</button>
+          </div>
+          <p id="feedback" class="status" role="status"></p>
+        </fieldset>
+      </form>
+      <p class="panel notice" id="invalid-message" hidden>Correct the highlighted inputs. Family trips need at least one traveler.</p>
+      <section class="panel summary" id="summary" aria-labelledby="trip-name">
+        <h2 id="trip-name">Trip summary</h2>
+        <p class="eyeline" id="total-label">Estimated group total (USD)</p>
+        <p class="total" id="total">—</p>
+        <p id="budget-status">—</p>
+        <dl id="summary-stats"></dl>
+        <dl id="family-summary" hidden></dl>
+        <h3>Expense breakdown</h3>
+        <ul class="chart" id="expense-chart"></ul>
+      </section>
+    </div>
+
+    <section class="panel feature" id="countdown" aria-labelledby="countdown-title">
+      <h2 id="countdown-title">Countdown to Adventure</h2>
+      <div class="fields no-print">
+        <label>Departure date<input name="departure" type="date" value="" min="0001-01-01" max="9999-12-31"></label>
+        <label>Current vacation savings<input name="saved" type="number" value="1000" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+        <label>Planned weekly savings (optional)<input name="weekly" type="number" value="" min="0" max="1000000" step="0.01" inputmode="decimal"></label>
+      </div>
+      <div id="countdown-result">
+        <p class="total" id="countdown-days"></p>
+        <p id="countdown-status"></p>
+        <label for="funded-progress" id="funded-label">Vacation funded</label>
+        <progress id="funded-progress" max="100" value="0"></progress>
+        <ul class="milestones" id="milestones" aria-label="Savings milestones"></ul>
+        <dl id="savings-stats"></dl>
+        <p class="hint no-print">Weekly contributions are prorated over the remaining days. Monthly estimates use a 30.44-day average month.</p>
+      </div>
+    </section>
+
+    <section class="panel feature" id="optimization" aria-labelledby="opt-title">
+      <h2 id="opt-title">Optimize Your Adventure</h2>
+      <p>Explore hypothetical savings of 0–50% per expense. Actual travel prices and savings may vary.</p>
+      <div id="optimization-content">
+        <p id="cut-needed"></p>
+        <h3>Expenses ranked by cost</h3>
+        <ol id="ranked"></ol>
+        <div class="split">
+          <div class="inset">
+            <h3>Test reductions</h3>
+            <div class="fields">
+              <label>Airfare reduction <span data-slider-value="0">0%</span><input type="range" min="0" max="50" value="0" data-reduction="0"></label>
+        <label>Accommodation reduction <span data-slider-value="1">0%</span><input type="range" min="0" max="50" value="0" data-reduction="1"></label>
+        <label>Food reduction <span data-slider-value="2">0%</span><input type="range" min="0" max="50" value="0" data-reduction="2"></label>
+        <label>Transportation reduction <span data-slider-value="3">0%</span><input type="range" min="0" max="50" value="0" data-reduction="3"></label>
+        <label>Activities reduction <span data-slider-value="4">0%</span><input type="range" min="0" max="50" value="0" data-reduction="4"></label>
+        <label>Miscellaneous reduction <span data-slider-value="5">0%</span><input type="range" min="0" max="50" value="0" data-reduction="5"></label>
+            </div>
+            <div class="actions">
+              <button type="button" id="apply-opt">Apply Optimized Budget</button>
+              <button type="button" class="secondary" id="reset-opt">Reset Optimization</button>
+            </div>
+            <p id="opt-feedback" class="status" role="status"></p>
+          </div>
+          <div>
+            <h3>Optimization estimate</h3>
+            <dl id="opt-stats"></dl>
+          </div>
+        </div>
+        <h3>Original and optimized expenses</h3>
+        <ul class="chart" id="opt-chart"></ul>
+      </div>
+    </section>
+
+    <section class="panel feature" id="comparison" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Compare Your Adventures</h2>
+      <div class="split" id="comparison-slots"></div>
+      <p id="comparison-feedback" class="status" role="status"></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Trip comparison table">
+        <table>
+          <caption>Trip estimates in US dollars</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Adventure A</th><th scope="col">Adventure B</th></tr></thead>
+          <tbody id="comparison-table"></tbody>
+        </table>
+      </div>
+      <p id="comparison-note" class="hint"></p>
+      <ul id="comparison-insights"></ul>
+      <h3>Expense comparison</h3>
+      <ul class="chart" id="comparison-chart"></ul>
+    </section>
+    <noscript><p class="panel">Enable JavaScript to calculate and save a trip.</p></noscript>
+  </main>
+  <template id="slot-template">
+    <section class="inset">
+      <h3 data-slot-title></h3>
+      <div class="actions">
+        <button type="button" data-action="copy">Copy active trip</button>
+        <button type="button" class="secondary" data-action="new">Start example</button>
+        <button type="button" class="secondary" data-action="clear">Clear</button>
+      </div>
+      <label>Saved trip<select data-slot-library></select></label>
+      <div class="actions">
+        <button type="button" class="secondary" data-action="saved">Use saved trip</button>
+        <button type="button" class="secondary" data-action="activate">Load into planner</button>
+      </div>
+      <p data-slot-status></p>
+      <details hidden><summary>Edit this adventure</summary>
+        <form novalidate>
+      <fieldset>
+        <legend>Itinerary</legend>
+        <div class="fields">
+          <label>Destination name<input name="destination" type="text" value="Dolomites" maxlength="80" required></label>
+          <label>Travel mode<select name="mode"><option value="standard">Standard Travel</option><option value="family">Family Travel</option></select></label>
+          <label>Travel days<input name="days" type="number" value="7" min="1" max="1000" step="1" inputmode="numeric" required></label>
+          <label>Accommodation nights<input name="nights" type="number" value="6" min="0" max="1000" step="1" inputmode="numeric" required></label>
+        </div>
+      </fieldset>
+      <fieldset data-mode="standard">
+        <legend>Standard Travel</legend>
+        <div class="fields">
+          <label>Travelers<input name="travelers" type="number" value="2" min="1" max="1000" step="1" inputmode="numeric" required></label>
+          <label>Round-trip airfare per traveler<input name="airfare" type="number" value="650" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Food per traveler per day<input name="food" type="number" value="45" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Activities per traveler<input name="activities" type="number" value="120" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+        </div>
+      </fieldset>
+      <fieldset data-mode="family" hidden>
+        <legend>Family Travel</legend>
+        <p class="hint">Use at least one traveler. Accommodation and group transportation are shared costs.</p>
+        <div class="fields">
+          <label>Adults<input name="adults" type="number" value="2" min="0" max="1000" step="1" inputmode="numeric" required></label>
+          <label>Children<input name="children" type="number" value="0" min="0" max="1000" step="1" inputmode="numeric" required></label>
+          <label>Round-trip airfare per adult<input name="adultAir" type="number" value="650" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Round-trip airfare per child<input name="childAir" type="number" value="450" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Daily food per adult<input name="adultFood" type="number" value="45" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Daily food per child<input name="childFood" type="number" value="25" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Activities per adult<input name="adultActivities" type="number" value="120" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Activities per child<input name="childActivities" type="number" value="80" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Shared expenses and budget</legend>
+        <div class="fields">
+          <label>Accommodation per night for the group<input name="lodging" type="number" value="140" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Transportation for the group<input name="transport" type="number" value="250" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Miscellaneous group expenses<input name="misc" type="number" value="150" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Emergency contingency (%)<input name="contingency" type="number" value="10" min="0" max="100" step="0.01" inputmode="decimal" required></label>
+          <label>Available trip budget<input name="budget" type="number" value="4000" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+        </div>
+      </fieldset>
+          <fieldset><legend>Savings countdown</legend><div class="fields"><label>Departure date<input name="departure" type="date" value="" min="0001-01-01" max="9999-12-31"></label>
+        <label>Current vacation savings<input name="saved" type="number" value="1000" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+        <label>Planned weekly savings (optional)<input name="weekly" type="number" value="" min="0" max="1000000" step="0.01" inputmode="decimal"></label></div></fieldset>
+        </form>
+      </details>
+    </section>
+  </template>
+  <script>
+    const defaults = {"destination":"Dolomites","mode":"standard","travelers":2,"days":7,"nights":6,"airfare":650,"food":45,"activities":120,"adults":2,"children":0,"adultAir":650,"childAir":450,"adultFood":45,"childFood":25,"adultActivities":120,"childActivities":80,"lodging":140,"transport":250,"misc":150,"contingency":10,"budget":4000,"departure":"","saved":1000,"weekly":""};
+    const categories = ["Airfare", "Accommodation", "Food", "Transportation", "Activities", "Miscellaneous", "Emergency contingency"];
+    const suggestions = [
+      "Compare nearby airports, flexible dates, and total fares across airlines.",
+      "Compare hotels and rentals, including fees, in nearby areas.",
+      "Plan meals you can prepare and set aside a budget for dining out.",
+      "Compare public transit passes with the total cost of a shared rental.",
+      "Mix free attractions with paid activities and compare package prices.",
+      "Itemize extras such as luggage and parking to find optional costs.",
+      "Review what your emergency reserve covers before changing it."
+    ];
+    const rateGroups = [
+      ["airfare", "adultAir", "childAir"], ["lodging"], ["food", "adultFood", "childFood"],
+      ["transport"], ["activities", "adultActivities", "childActivities"], ["misc"]
+    ];
+    const storeKey = "beyond-the-horizon-trips-v2";
+    const legacyKey = "beyond-the-horizon-trip-v1";
+    const dayMs = 86400000;
+    const currency = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"});
+    const percent = new Intl.NumberFormat("en-US", {maximumFractionDigits: 1});
+    const money = cents => currency.format(cents / 100);
+    const cents = value => Math.round(Number(value) * 100);
+    const $ = id => document.getElementById(id);
+    const form = $("trip-form");
+    const library = $("saved-trips");
+    const feedback = $("feedback");
+    const reductions = [...document.querySelectorAll("[data-reduction]")];
+    let records = [];
+    let active = null;
+    let storageUsable = true;
+
+    function localDate() {
+      const now = new Date();
+      return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    }
+
+    function ordinal(date) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+      const time = Date.parse(date + "T00:00:00Z");
+      if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date) return null;
+      return time / dayMs;
+    }
+
+    function plusMonths(date, months) {
+      const then = new Date(ordinal(date) * dayMs);
+      const day = then.getUTCDate();
+      then.setUTCDate(1);
+      then.setUTCMonth(then.getUTCMonth() + months + 1, 0);
+      then.setUTCDate(Math.min(day, then.getUTCDate()));
+      return then.toISOString().slice(0, 10);
+    }
+
+    function calculate(trip, today = localDate()) {
+      const family = trip.mode === "family";
+      const adults = Number(trip.adults);
+      const children = Number(trip.children);
+      const travelers = family ? adults + children : Number(trip.travelers);
+      const days = Number(trip.days);
+      const familyParts = [[adults, "adult"], [children, "child"]].map(([count, prefix]) => [
+        count * cents(trip[prefix + "Air"]),
+        count * cents(trip[prefix + "Food"]) * days,
+        count * cents(trip[prefix + "Activities"])
+      ]);
+      const personExpenses = family
+        ? familyParts[0].map((value, index) => value + familyParts[1][index])
+        : [cents(trip.airfare) * travelers, cents(trip.food) * travelers * days, cents(trip.activities) * travelers];
+      const shared = [cents(trip.lodging) * Number(trip.nights), cents(trip.transport), cents(trip.misc)];
+      const base = [personExpenses[0], shared[0], personExpenses[1], shared[1], personExpenses[2], shared[2]];
+      const sum = parts => parts.reduce((total, value) => total + value, 0);
+      const subtotal = sum(base);
+      const rate = cents(trip.contingency);
+      // Split whole dollars of the percentage calculation to retain integer precision.
+      const emergency = Math.floor(subtotal / 10000) * rate + Math.round((subtotal % 10000) * rate / 10000);
+      const total = subtotal + emergency;
+      const saved = cents(trip.saved);
+      const remaining = Math.max(0, total - saved);
+      const departure = ordinal(trip.departure);
+      const daysLeft = departure === null ? null : Math.max(0, departure - ordinal(today));
+      const need = interval => remaining === 0 ? 0 : daysLeft > 0 ? Math.ceil(remaining * interval / daysLeft) : null;
+      const projected = daysLeft === null ? null : saved + Math.floor(cents(trip.weekly) * daysLeft / 7);
+      return {
+        travelers, days, total, saved, remaining, daysLeft, projected, emergency,
+        costs: [...base, emergency], perTraveler: total / travelers, perDay: total / days,
+        balance: cents(trip.budget) - total, progress: total === 0 ? 100 : Math.min(100, saved / total * 100),
+        daily: need(1), weekly: need(7), monthly: need(30.44),
+        adult: sum(familyParts[0]), child: sum(familyParts[1]), shared: sum(shared)
+      };
+    }
+
+    function optimized(trip, cuts) {
+      const result = {...trip};
+      rateGroups.forEach((group, index) => {
+        group.forEach((key, rateIndex) => {
+          if (group.length > 1 && (trip.mode === "family") !== (rateIndex > 0)) return;
+          result[key] = (Math.round(cents(trip[key]) * (100 - cuts[index]) / 100) / 100).toFixed(2);
+        });
+      });
+      return result;
+    }
+
+    function tripFields(target) {
+      return [...target.elements].filter(field => Object.hasOwn(defaults, field.name));
+    }
+
+    function readTrip(target) {
+      const mode = target.elements.mode.value;
+      const fields = tripFields(target);
+      let valid = true;
+      const trip = {...defaults};
+      for (const field of fields) {
+        const group = field.closest("[data-mode]");
+        const relevant = !group || group.dataset.mode === mode;
+        if (group) group.hidden = !relevant;
+        const value = field.value.trim();
+        const accepted = field.validity.valid && (field.name !== "destination" || value !== "")
+          && (field.name !== "departure" || value === "" || ordinal(value) !== null);
+        field.setAttribute("aria-invalid", String(relevant && !accepted));
+        if (accepted) trip[field.name] = value;
+        if (relevant && !accepted) valid = false;
+      }
+      if (mode === "family" && Number(trip.adults) + Number(trip.children) === 0) {
+        target.elements.adults.setAttribute("aria-invalid", "true");
+        target.elements.children.setAttribute("aria-invalid", "true");
+        valid = false;
+      }
+      return valid ? trip : null;
+    }
+
+    function fill(target, trip) {
+      tripFields(target).forEach(field => { field.value = trip[field.name] ?? defaults[field.name]; });
+    }
+
+    function validatedSnapshot(trip) {
+      if (!trip || typeof trip !== "object" || !["standard", "family"].includes(trip.mode)) return null;
+      for (const [name, value] of Object.entries(defaults)) {
+        const candidate = trip[name];
+        if (typeof candidate !== "string" && typeof candidate !== "number") return null;
+        if (["destination", "mode", "departure"].includes(name)) continue;
+        const count = ["travelers", "days", "nights", "adults", "children"].includes(name);
+        const min = ["travelers", "days"].includes(name) ? 1 : 0;
+        const max = count ? 1000 : name === "contingency" ? 100 : 1000000;
+        const numeric = Number(candidate);
+        if ((String(candidate).trim() === "" && name !== "weekly") || !Number.isFinite(numeric)
+          || numeric < min || numeric > max || (count ? !Number.isInteger(numeric) : Math.abs(numeric * 100 - Math.round(numeric * 100)) > 0.000001)) return null;
+      }
+      if (typeof trip.destination !== "string" || !trip.destination.trim() || trip.destination.length > 80) return null;
+      if (trip.departure !== "" && ordinal(trip.departure) === null) return null;
+      if (trip.mode === "family" && Number(trip.adults) + Number(trip.children) === 0) return null;
+      return Object.fromEntries(Object.keys(defaults).map(key => [key, String(trip[key])]));
+    }
+
+    function make(tag, text) {
+      const element = document.createElement(tag);
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function stats(id, rows) {
+      $(id).replaceChildren(...rows.map(([label, value]) => {
+        const row = make("div");
+        row.append(make("dt", label), make("dd", value));
+        return row;
+      }));
+    }
+
+    function list(id, values) {
+      $(id).replaceChildren(...values.map(value => make("li", value)));
+    }
+
+    function chart(id, series) {
+      const maximum = Math.max(1, ...series.flatMap(item => item.costs));
+      $(id).replaceChildren(...categories.map((label, index) => {
+        const item = make("li");
+        const pair = make("div");
+        pair.className = series.length > 1 ? "pair paired" : "pair";
+        for (const [seriesIndex, {name, costs}] of series.entries()) {
+          const row = make("div");
+          const value = make("strong", money(costs[index]));
+          value.className = "chart-value";
+          const track = make("div");
+          track.className = "track";
+          track.setAttribute("aria-hidden", "true");
+          const bar = make("span");
+          bar.className = seriesIndex === 0 ? "primary" : "alternate";
+          bar.style.width = (costs[index] / maximum * 100) + "%";
+          track.append(bar);
+          row.append(make("span", name), value, track);
+          pair.append(row);
+        }
+        item.append(make("strong", label), pair);
+        return item;
+      }));
+    }
+
+    function balanceText(balance) {
+      if (balance === 0) return "Exactly on budget";
+      return money(Math.abs(balance)) + (balance > 0 ? " under budget" : " over budget");
+    }
+
+    function required(value, result) {
+      return value !== null ? money(value) : result.daysLeft === null ? "Set a departure date" : "Due now";
+    }
+
+    function displayCountdown(trip, result) {
+      const {daysLeft, projected, saved, total, remaining, progress} = result;
+      const state = remaining === 0 ? "Fully funded"
+        : daysLeft === null ? "Set a departure date"
+        : daysLeft === 0 ? "Departure date reached"
+        : trip.weekly !== "" && projected >= total ? "On track" : "Additional savings needed";
+      $("countdown-days").textContent = daysLeft === null ? "Departure date not set" : daysLeft + (daysLeft === 1 ? " day" : " days") + " until departure";
+      $("countdown-status").textContent = state;
+      $("funded-label").textContent = "Vacation funded · " + Math.floor(progress) + "%";
+      $("funded-progress").value = progress;
+      $("milestones").replaceChildren(...[25, 50, 75, 100].map(threshold => {
+        const reached = progress >= threshold;
+        const milestone = make("li", threshold + "%" + (reached ? " reached" : ""));
+        if (reached) milestone.className = "reached";
+        return milestone;
+      }));
+      const projectedBalance = projected === null ? null : projected - total;
+      stats("savings-stats", [
+        ["Departure date", trip.departure || "Not set"], ["Weeks until departure", daysLeft === null ? "—" : percent.format(daysLeft / 7)],
+        ["Estimated trip cost", money(total)], ["Already saved", money(saved)], ["Remaining savings", money(remaining)],
+        ["Required daily savings", required(result.daily, result)], ["Required weekly savings", required(result.weekly, result)],
+        ["Required monthly savings", required(result.monthly, result)], ["Projected savings", projected === null ? "—" : money(projected)],
+        ["Projected surplus or shortfall", projectedBalance === null ? "—" : money(Math.abs(projectedBalance)) + (projectedBalance < 0 ? " shortfall" : " surplus")]
+      ]);
+    }
+
+    function displayOptimization(trip, original) {
+      const cuts = reductions.map(slider => Number(slider.value));
+      reductions.forEach((slider, index) => { document.querySelector('[data-slider-value="' + index + '"]').textContent = slider.value + "%"; });
+      const estimate = calculate(optimized(trip, cuts));
+      const savings = original.total - estimate.total;
+      $("apply-opt").disabled = savings <= 0;
+      $("cut-needed").textContent = original.balance < 0 ? "Cut " + money(-original.balance) + " from the total to meet your budget." : "Your current estimate fits the available budget.";
+      const ranked = original.costs.map((amount, index) => ({amount, index})).sort((a, b) => b.amount - a.amount);
+      list("ranked", ranked.map(({amount, index}, rank) => {
+        const share = original.total ? amount / original.total * 100 : 0;
+        return (rank < 3 ? "Top expense · " : "") + categories[index] + " · " + money(amount) + " (" + percent.format(share) + "%)." + (amount > 0 ? " " + suggestions[index] : "");
+      }));
+      [...$("ranked").children].slice(0, 3).forEach(item => { item.style.fontWeight = "700"; });
+      stats("opt-stats", [
+        ["Original cost", money(original.total)], ["Optimized cost", money(estimate.total)],
+        ["Potential savings", money(savings)], ["Savings per traveler", money(savings / original.travelers)],
+        ["Trip cost reduction", percent.format(original.total ? savings / original.total * 100 : 0) + "%"],
+        ["Updated emergency contingency", money(estimate.emergency)], ["Updated budget status", balanceText(estimate.balance)],
+        ["Updated weekly savings", required(estimate.weekly, estimate)], ["Updated monthly savings", required(estimate.monthly, estimate)]
+      ]);
+      chart("opt-chart", [{name:"Original", costs:original.costs}, {name:"Optimized", costs:estimate.costs}]);
+    }
+
+    function refresh() {
+      active = readTrip(form);
+      $("summary").hidden = !active;
+      $("countdown-result").hidden = !active;
+      $("optimization-content").hidden = !active;
+      $("invalid-message").hidden = !!active;
+      $("print").disabled = !active;
+      if (!active) return;
+      const result = calculate(active);
+      $("trip-name").textContent = active.destination;
+      $("total-label").textContent = active.mode === "family" ? "Estimated family vacation total (USD)" : "Estimated group total (USD)";
+      $("total").textContent = money(result.total);
+      $("budget-status").textContent = balanceText(result.balance);
+      $("budget-status").dataset.state = result.balance > 0 ? "under" : result.balance < 0 ? "over" : "even";
+      stats("summary-stats", [
+        ["Travelers", result.travelers], ["Travel days", active.days], ["Accommodation nights", active.nights],
+        ["Cost per traveler", money(result.perTraveler)], ["Average daily group cost", money(result.perDay)],
+        ["Remaining savings needed", money(result.remaining)], ["Monthly savings required", required(result.monthly, result)]
+      ]);
+      $("family-summary").hidden = active.mode !== "family";
+      stats("family-summary", [["Adult-specific expenses", money(result.adult)], ["Child-specific expenses", money(result.child)], ["Shared group expenses before contingency", money(result.shared)]]);
+      chart("expense-chart", [{name:"Total", costs:result.costs}]);
+      displayCountdown(active, result);
+      displayOptimization(active, result);
+    }
+    const slotFields = ["Destination", "Travelers", "Travel days", "Accommodation nights", ...categories,
+      "Total trip cost", "Cost per traveler", "Average daily cost", "Budget surplus or shortfall", "Additional savings needed"];
+    const slots = ["Adventure A", "Adventure B"].map(name => {
+      const node = $("slot-template").content.firstElementChild.cloneNode(true);
+      node.querySelector("h3").textContent = name;
+      $("comparison-slots").append(node);
+      return {name, node, form:node.querySelector("form"), library:node.querySelector("select[data-slot-library]"), trip:null};
+    });
+
+    function setSlot(slot, trip) {
+      slot.node.querySelector("details").hidden = !trip;
+      if (trip) fill(slot.form, trip);
+      updateComparison();
+    }
+
+    function comparisonRows(trip, result) {
+      return [trip.destination, result.travelers, trip.days, trip.nights, ...result.costs.map(money),
+        money(result.total), money(result.perTraveler), money(result.perDay), balanceText(result.balance), money(result.remaining)];
+    }
+
+    function compare(a, b) {
+      const preference = key => {
+        const left = Math.round(a[key]);
+        const right = Math.round(b[key]);
+        return left === right ? null : left < right ? 0 : 1;
+      };
+      const difference = Math.abs(a.total - b.total);
+      const lower = Math.min(a.total, b.total);
+      return {totalWinner: preference("total"), dailyWinner: preference("perDay"), savingWinner: preference("remaining"),
+        difference, relative: lower ? difference / lower * 100 : difference ? null : 0,
+        personDifference: Math.abs(Math.round(a.perTraveler) - Math.round(b.perTraveler))};
+    }
+
+    function updateComparison() {
+      const results = slots.map(slot => {
+        const present = !slot.node.querySelector("details").hidden;
+        slot.trip = present ? readTrip(slot.form) : null;
+        slot.node.querySelector("[data-slot-status]").textContent = slot.trip
+          ? slot.trip.destination + " · " + (slot.trip.mode === "family" ? "Family Travel" : "Standard Travel")
+          : present ? "Correct highlighted trip inputs." : "No adventure selected.";
+        slot.node.querySelector('[data-action="activate"]').disabled = !slot.trip;
+        slot.node.querySelector('[data-action="clear"]').disabled = !present;
+        return slot.trip ? calculate(slot.trip) : null;
+      });
+      const columns = results.map((result, index) => result ? comparisonRows(slots[index].trip, result) : []);
+      $("comparison-table").replaceChildren(...slotFields.map((label, index) => {
+        const row = make("tr");
+        const head = make("th", label);
+        head.scope = "row";
+        row.append(head, make("td", columns[0][index] ?? "—"), make("td", columns[1][index] ?? "—"));
+        return row;
+      }));
+      chart("comparison-chart", results.flatMap((result, index) => result ? [{name:slots[index].name, costs:result.costs}] : []));
+      $("comparison-chart").hidden = results.every(result => !result);
+      const [a, b] = results;
+      $("comparison-note").textContent = !a || !b ? "Add two valid trips to see the comparison insights."
+        : a.travelers !== b.travelers || a.days !== b.days ? "These trips have different group sizes or durations. Compare per-person and daily costs alongside totals." : "";
+      if (!a || !b) {
+        list("comparison-insights", []);
+        return;
+      }
+      const difference = compare(a, b);
+      const winner = index => index === null ? "Tie" : slots[index].name;
+      const relative = difference.relative === null ? "percentage unavailable because one trip costs $0"
+        : percent.format(difference.relative) + "% of the lower cost";
+      list("comparison-insights", [
+        "Lower total cost: " + winner(difference.totalWinner),
+        "Total cost difference: " + money(difference.difference) + " (" + relative + ")",
+        "Cost-per-traveler difference: " + money(difference.personDifference),
+        "Lower daily cost: " + winner(difference.dailyWinner),
+        "Less additional saving needed: " + winner(difference.savingWinner)
+      ]);
+    }
+
+    function activate(trip) {
+      fill(form, trip);
+      resetOptimization();
+    }
+
+    function readLibrary() {
+      const raw = localStorage.getItem(storeKey);
+      if (raw === null) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.trips)) throw Error("Invalid trip library");
+      const ids = new Set();
+      const trips = parsed.trips.map(record => {
+        const trip = validatedSnapshot(record?.trip);
+        if (!trip || typeof record.id !== "string" || ids.has(record.id)
+          || typeof record.name !== "string" || !record.name.trim() || record.name.length > 80) throw Error("Invalid saved trip");
+        ids.add(record.id);
+        return {...record, trip};
+      });
+      return {trips, selected:parsed.selected};
+    }
+
+    function readLegacy() {
+      const raw = localStorage.getItem(legacyKey);
+      if (raw === null) return null;
+      const trip = JSON.parse(raw);
+      if (!trip || Object.keys(defaults).filter(key => !["mode", "departure", "weekly", "adults", "children"].includes(key) && !/^(adult|child)/.test(key))
+        .some(key => typeof trip[key] !== "string")) return null;
+      const months = Number(trip.months);
+      const departure = typeof trip.months === "string" && trip.months !== "" && Number.isInteger(months) && months >= 0 && months <= 1000
+        ? plusMonths(localDate(), months) : "";
+      return validatedSnapshot({...defaults, ...trip, mode:"standard", departure});
+    }
+
+    function syncLibrary(selected = library.value) {
+      const selects = [library, ...slots.map(slot => slot.library)];
+      for (const control of selects) {
+        const previous = control === library ? selected : control.value;
+        control.replaceChildren(new Option("Choose a saved trip", ""), ...records.map(record => new Option(record.name, record.id)));
+        control.value = records.some(record => record.id === previous) ? previous : "";
+        control.disabled = !records.length;
+      }
+      updateLibraryControls();
+    }
+
+    function updateLibraryControls() {
+      document.querySelectorAll("[data-library]").forEach(button => { button.disabled = !library.value; });
+      slots.forEach(slot => { slot.node.querySelector('[data-action="saved"]').disabled = !slot.library.value; });
+    }
+
+    function updateStored(edit) {
+      if (!storageUsable) {
+        feedback.textContent = "Trip storage is unavailable. Your existing stored data was kept.";
+        return;
+      }
+      try {
+        const current = readLibrary() ?? {trips:records, selected:""};
+        const replacement = edit(current);
+        if (!replacement) return;
+        localStorage.setItem(storeKey, JSON.stringify(replacement));
+        records = replacement.trips;
+        syncLibrary(replacement.selected);
+        return true;
+      } catch {
+        feedback.textContent = "The browser could not write the trip library. Your visible trips were kept.";
+      }
+    }
+
+    function duplicateName(trips, name, except) {
+      return trips.some(record => record.id !== except && record.name.toLowerCase() === name.toLowerCase());
+    }
+
+    function resetOptimization(message = "") {
+      reductions.forEach(slider => { slider.value = "0"; });
+      $("opt-feedback").textContent = message;
+      refresh();
+    }
+
+    document.querySelectorAll("#countdown [name]").forEach(field => field.setAttribute("form", form.id));
+    $("countdown").addEventListener("input", refresh);
+    const departureField = form.elements.departure;
+    departureField.defaultValue = plusMonths(localDate(), 6);
+    departureField.value = departureField.defaultValue;
+    form.addEventListener("input", event => {
+      if (Object.hasOwn(defaults, event.target.name)) {
+        if (event.target.name === "mode") resetOptimization();
+        else refresh();
+      }
+    });
+    form.addEventListener("reset", () => {
+      setTimeout(() => {
+        resetOptimization();
+        feedback.textContent = "Example values restored. Saved trips are still available.";
+      });
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      refresh();
+      if (!active) {
+        feedback.textContent = "Correct the highlighted fields before saving.";
+        tripFields(form).find(field => field.getAttribute("aria-invalid") === "true")?.focus();
+        return;
+      }
+      const name = $("save-name").value.trim() || active.destination;
+      const id = crypto.randomUUID?.() ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      if (updateStored(({trips}) => {
+        if (duplicateName(trips, name)) {
+          feedback.textContent = "That name already exists. Choose a new name or use Update.";
+          return null;
+        }
+        return {trips:[...trips, {id, name, trip:active}], selected:id};
+      })) feedback.textContent = "Saved " + name + ".";
+    });
+
+    library.addEventListener("change", () => {
+      const record = records.find(item => item.id === library.value);
+      $("save-name").value = record?.name ?? "";
+      updateLibraryControls();
+    });
+    document.querySelectorAll("[data-library]").forEach(button => button.addEventListener("click", () => {
+      const id = library.value;
+      const action = button.dataset.library;
+      const selected = records.find(record => record.id === id);
+      if (!selected) return;
+      if (action === "load") {
+        if (!confirm("Replace the active planner with " + selected.name + "?")) return;
+        activate(selected.trip);
+        updateStored(({trips}) => ({trips, selected:id}));
+        feedback.textContent = "Loaded " + selected.name + ".";
+        return;
+      }
+      if (action === "delete" && !confirm("Delete the saved trip " + selected.name + "?")) return;
+      if (action === "update") {
+        refresh();
+        if (!active) {
+          feedback.textContent = "Correct the highlighted fields before updating.";
+          return;
+        }
+        if (!confirm("Replace the saved values for " + selected.name + " with the active trip?")) return;
+      }
+      const name = $("save-name").value.trim();
+      if (action === "rename" && !name) {
+        feedback.textContent = "Enter a new name in Trip name.";
+        return;
+      }
+      if (updateStored(({trips}) => {
+        if (!trips.some(record => record.id === id)) {
+          feedback.textContent = "This saved trip is no longer available.";
+          syncLibrary("");
+          return null;
+        }
+        if (action === "rename" && duplicateName(trips, name, id)) {
+          feedback.textContent = "Choose a name that is not already in use.";
+          return null;
+        }
+        if (action === "delete") return {trips:trips.filter(record => record.id !== id), selected:""};
+        return {trips:trips.map(record => record.id !== id ? record : action === "rename" ? {...record, name} : {...record, trip:active}), selected:id};
+      })) {
+        feedback.textContent = action === "delete" ? "Trip deleted." : action === "rename" ? "Trip renamed." : "Trip updated.";
+        if (action === "delete") $("save-name").value = "";
+      }
+    }));
+
+    for (const slot of slots) {
+      slot.form.addEventListener("input", updateComparison);
+      slot.form.addEventListener("submit", event => event.preventDefault());
+      slot.library.addEventListener("change", updateLibraryControls);
+      slot.node.addEventListener("click", event => {
+        const action = event.target.closest("[data-action]")?.dataset.action;
+        if (!action) return;
+        const status = $("comparison-feedback");
+        if (action === "copy") {
+          if (!active) { status.textContent = "Correct the active trip before copying it."; return; }
+          setSlot(slot, active);
+        } else if (action === "new") {
+          setSlot(slot, {...defaults, destination:slot.name, departure:departureField.defaultValue});
+          slot.node.querySelector("details").open = true;
+        } else if (action === "clear") {
+          setSlot(slot, null);
+        } else if (action === "saved") {
+          const record = records.find(item => item.id === slot.library.value);
+          if (record) setSlot(slot, record.trip);
+        } else if (action === "activate" && slot.trip && confirm("Replace the active planner with " + slot.name + "?")) {
+          activate(slot.trip);
+          status.textContent = slot.name + " loaded into the planner.";
+          form.scrollIntoView({block:"start"});
+          return;
+        }
+        status.textContent = "";
+      });
+    }
+
+    reductions.forEach(slider => slider.addEventListener("input", () => {
+      $("opt-feedback").textContent = "";
+      if (active) displayOptimization(active, calculate(active));
+    }));
+    $("reset-opt").addEventListener("click", () => resetOptimization());
+    $("apply-opt").addEventListener("click", () => {
+      if (!active || $("apply-opt").disabled) return;
+      fill(form, optimized(active, reductions.map(slider => Number(slider.value))));
+      resetOptimization("Optimized rates applied. The reductions are back at 0%.");
+    });
+    $("print").addEventListener("click", () => { if (active) window.print(); });
+    $("family-link").addEventListener("click", event => {
+      event.preventDefault();
+      form.elements.mode.focus();
+      $("family-travel").scrollIntoView({block:"start"});
+    });
+
+    let selectedId = "";
+    try {
+      const stored = readLibrary();
+      if (stored) {
+        records = stored.trips;
+        const selected = records.find(record => record.id === stored.selected);
+        if (selected) {
+          selectedId = selected.id;
+          fill(form, selected.trip);
+          $("save-name").value = selected.name;
+        }
+      } else {
+        const legacy = readLegacy();
+        if (legacy) {
+          const record = {id:"legacy", name:legacy.destination, trip:legacy};
+          records = [record];
+          selectedId = record.id;
+          fill(form, legacy);
+          $("save-name").value = record.name;
+          updateStored(() => ({trips:records, selected:record.id}));
+        }
+      }
+    } catch {
+      storageUsable = false;
+      feedback.textContent = "Saved trips could not be read. Existing browser data was kept.";
+    }
+    window.addEventListener("storage", event => {
+      if (event.key !== storeKey) return;
+      try {
+        records = readLibrary()?.trips ?? [];
+        storageUsable = true;
+        syncLibrary();
+      } catch {
+        storageUsable = false;
+        feedback.textContent = "Saved trips could not be refreshed. Existing browser data was kept.";
+      }
+    });
+
+    syncLibrary(selectedId);
+    refresh();
+    updateComparison();
+    let observedDate = localDate();
+    setInterval(() => {
+      const today = localDate();
+      if (today === observedDate) return;
+      observedDate = today;
+      refresh();
+      updateComparison();
+    }, 60000);
+  </script>
+</body>
+</html>
